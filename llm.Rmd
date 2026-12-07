@@ -1713,6 +1713,37 @@ Install skills from the skills sub directory in this repository:
 
     - Maybe check deep research
 
+## Browser connection
+
+### Chromium remote debugging mode
+
+Start chromium in remote debugging mode with the Chrome DevTools Protocol (CDP) on a local port.
+
+    chromium --remote-debugging-port=9222
+
+Selenium used that port to attach to an already-open browser window. It then
+types into forms like a person would. Selenium attached with:
+
+    from selenium import webdriver
+    options = webdriver.ChromeOptions()
+    options.debugger_address = "127.0.0.1:9222"
+    driver = webdriver.Chrome(options=options)
+
+Claude comments:
+
+> - Your existing session: because Selenium attaches to the browser you already
+>   have open, it reuses your website login and cookies, and you can watch the
+>   form fill in.
+> - Security: while the port is open, any program on your machine can take full
+>   control of that browser, including the sites you're logged into. Close
+>   Chromium or restart it without the flag when you're done.
+> - Google Chrome differs: recent versions of Google Chrome no longer allow
+>   remote debugging on your default profile. They also need
+>   --user-data-dir=/some/other/dir, which means a separate
+>   profile without your logins. Your Debian Chromium 156 didn't require it.
+
+Paul: I only authenticate to the website where I need to enter data, and use another
+browser for everything else. 
 
 
 ## Citations
