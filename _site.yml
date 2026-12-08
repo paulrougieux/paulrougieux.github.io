@@ -59,6 +59,13 @@ navbar:
     - text: "Publications"
       icon: fa-book
       href: publications.html
+    - text: "Learning"
+      icon: fa-book-open-reader
+      menu:
+        - text: "Learning"
+          href: learning.html
+        - text: "Physics"
+          href: physics.html
     - text: "Brain"
       icon: fa-brain
       menu:
@@ -66,8 +73,6 @@ navbar:
           href: biography.html
         - text: "Communication"
           href: communication.html
-        - text: "Learning"
-          href: learning.html
         - text: "Procrastination"
           href: procrastination.html
         - text: "Maximalist Degrowth - Space Earth"

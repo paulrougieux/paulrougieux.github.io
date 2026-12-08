@@ -1,0 +1,12 @@
+*.png
+*.jpg
+
+# LaTeX build files
+*.aux
+*.log
+
+# PDF files are ignored, except the finished posters
+*.pdf
+!hoerbereiche_tiere.pdf
+!em_spektrum_de.pdf
+!em_spectrum_en.pdf

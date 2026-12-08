@@ -1,0 +1,158 @@
+% Das Schallspektrum: Hörbereiche von Tieren -- TikZ-Version des Diagramms Animal_Hearing_Ranges.png
+% Kompilieren: lualatex hoerbereiche_tiere.tex
+% Schattenbilder: silhouetten.tex (erzeugt mit silhouetten.py).
+% Frequenzachse logarithmisch: 1 Hz bis 1 MHz.
+\documentclass[tikz,border=4mm]{standalone}
+\usepackage{fontspec}
+\usepackage{luacode}
+\setmainfont{TeX Gyre Heros}
+\setsansfont{TeX Gyre Heros}
+
+\definecolor{infra}{HTML}{F5F7FA}
+\definecolor{mensch}{HTML}{E3EBF3}
+\definecolor{ultra}{HTML}{C9E2F5}
+\definecolor{balken}{HTML}{0A1478}
+\definecolor{schrift}{HTML}{1E1C18}
+
+\begin{luacode*}
+  DEKADE = 2.5   -- cm pro Zehnerpotenz
+  -- x-Position (cm) einer Frequenz f (Hz)
+  function xpos(f) return math.log(f, 10) * DEKADE end
+  -- Zahl mit Tausenderpunkten, z. B. 120000 -> 120.000
+  function tsd(n)
+    local s = tostring(math.floor(n))
+    return (s:reverse():gsub("(%d%d%d)", "%1."):reverse():gsub("^%.", ""))
+  end
+  -- Eine Zeile: Balken von f1 bis f2 in Höhe y, Schattenbild und Name darüber
+  function tier(y, f1, f2, bild, name)
+    local x1, x2 = xpos(f1), xpos(f2)
+    tex.print(string.format(
+      "\\fill[balken] (%.3f,%.3f) rectangle (%.3f,%.3f);", x1, y - 0.24, x2, y + 0.24))
+    tex.print(string.format(
+      "\\node[text=white,font=\\small\\bfseries] at (%.3f,%.3f) {%s--%s Hz};",
+      (x1 + x2) / 2, y, tsd(f1), tsd(f2)))
+    tex.print(string.format(
+      "\\pic[schrift] at (%.3f,%.3f) {silh/%s};", x1 + 0.05, y + 0.27, bild))
+    tex.print(string.format(
+      "\\node[anchor=base west,inner sep=0pt,text=schrift] at (%.3f,%.3f) {%s};",
+      x1 + 0.05 + silh_breite[bild] + 0.12, y + 0.38, name))
+  end
+\end{luacode*}
+
+\input{silhouetten}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+  \def\B{15}     % Breite: 6 Dekaden à 2,5 cm
+  \def\unten{-21.85}
+
+  % Hintergrundzonen: Infraschall < 20 Hz < Hörbereich < 20 kHz < Ultraschall
+  \fill[infra]  (0,4.3) rectangle (\directlua{tex.print(xpos(20))},\unten);
+  \fill[mensch] (\directlua{tex.print(xpos(20))},4.3)
+                 rectangle (\directlua{tex.print(xpos(20000))},\unten);
+  \fill[ultra]  (\directlua{tex.print(xpos(20000))},4.3) rectangle (\B,\unten);
+
+  % Titel, Pfeil und Welle mit zunehmender Frequenz
+  \node[anchor=north,font=\sffamily\bfseries\LARGE,text=schrift] at (\B/2,4.2)
+    {Das Schallspektrum};
+  \node[anchor=north,font=\sffamily\large,text=schrift] at (\B/2,3.35)
+    {Hörbereiche von Tieren};
+  \node[anchor=south west,font=\large,text=schrift] at (0.2,1.75) {Niedrigere Frequenz};
+  \node[anchor=south east,font=\large,text=schrift] at (\B-0.2,1.75) {Höhere Frequenz};
+  \shade[left color=infra,right color=schrift]
+    (0.3,1.62) -- (\B-0.8,1.55) -- (\B-0.8,1.69) -- cycle;
+  \fill[schrift] (\B-0.9,1.35) -- (\B-0.1,1.62) -- (\B-0.9,1.89) -- cycle;
+  \draw[schrift,line width=1.4pt,line cap=round]
+    plot[domain=0.2:\B-0.1,samples=900,smooth]
+    (\x,{0.2+0.55*sin(deg(4.6*(exp(0.2*\x)-1)) - 90)});
+
+  % Tiere, sortiert nach abnehmender unterer Hörgrenze
+  \begin{luacode*}
+    local tiere = {
+      {10000, 300000, "wachsmotte", "Wachsmotte (Insekt)"},
+      {1000,  120000, "fledermaus", "Fledermaus"},
+      {150,   160000, "pottwal", "Pottwal**"},
+      {150,   150000, "delfin", "Delfin"},
+      {100,   50000,  "rennmaus", "Rennmaus"},
+      {100,   8000,   "alligator", "Alligator"},
+      {100,   3000,   "ochsenfrosch", "Ochsenfrosch (Frösche \\& Kröten)"},
+      {80,    22000,  "buckelwal", "Buckelwal"},
+      {60,    65000,  "katze", "Katze"},
+      {20,    20000,  "mensch", "Mensch"},
+      {15,    50000,  "hund", "Hund"},
+      {9,     7200,   "huhn", "Huhn (Vogel)"},
+      {7,     36000,  "blauwal", "Blauwal \\& Finnwal*"},
+      {5,     12000,  "elefant", "Elefant"},
+    }
+    for i, t in ipairs(tiere) do
+      tier(-1.4 - (i - 1) * 1.15, t[1], t[2], t[3], t[4])
+    end
+  \end{luacode*}
+
+  % Zonenbeschriftung
+  \begin{scope}[font=\sffamily\large\bfseries,text=schrift!85]
+    \node at (\directlua{tex.print(xpos(20) / 2)},-17.65) {INFRASCHALL};
+    \node at (\directlua{tex.print((xpos(20) + xpos(20000)) / 2)},-17.65)
+      {HÖRBEREICH DES MENSCHEN};
+    \node at (\directlua{tex.print((xpos(20000) + 15) / 2)},-17.65) {ULTRASCHALL};
+  \end{scope}
+
+  % Logarithmische Frequenzachse
+  \draw[schrift,thick] (0,-18.45) -- (\B,-18.45);
+  \foreach \e/\lab in {0/1 Hz, 1/10 Hz, 2/100 Hz, 3/1 kHz, 4/10 kHz, 5/100 kHz, 6/1 MHz} {
+    \draw[schrift,thick] (\e*2.5,-18.45) -- ++(0,0.15);
+    \node[below,font=\sffamily\footnotesize,text=schrift] at (\e*2.5,-18.45) {\lab};
+    \ifnum\e<6
+      \foreach \m in {2,...,9}
+        \draw[schrift] ({(\e + log10(\m))*2.5},-18.45) -- ++(0,0.08);
+    \fi
+  }
+
+  % Wellenlänge = Schallgeschwindigkeit / Frequenz, als zweite und dritte Skala
+  \begin{luacode*}
+    local namen = {[3] = "1 km", [2] = "100 m", [1] = "10 m", [0] = "1 m",
+                   [-1] = "10 cm", [-2] = "1 cm", [-3] = "1 mm"}
+    -- Skala für Schallgeschwindigkeit c (m/s) auf Höhe y
+    local function wellenskala(c, y)
+      tex.print(string.format("\\draw[schrift,thick] (0,%.2f) -- (15,%.2f);", y, y))
+      for k = 3, -4, -1 do
+        for m = 1, 9 do
+          local x = xpos(c / (m * 10 ^ k))
+          if x >= 0 and x <= 15 then
+            tex.print(string.format("\\draw[schrift%s] (%.3f,%.2f) -- ++(0,-%.2f);",
+              (m == 1) and ",thick" or "", x, y, (m == 1) and 0.15 or 0.08))
+            if m == 1 and namen[k] then
+              tex.print(string.format("\\node[anchor=north,font=\\sffamily\\footnotesize,"
+                .. "text=schrift] at (%.3f,%.2f) {%s};", x, y - 0.15, namen[k]))
+            end
+          end
+        end
+      end
+    end
+    wellenskala(343, -19.35)    -- Luft bei 20 °C
+    wellenskala(1500, -20.3)    -- Meerwasser
+  \end{luacode*}
+  \begin{scope}[font=\sffamily\footnotesize\bfseries,text=schrift,anchor=east,
+                align=right]
+    \node at (-0.6,-18.6)  {Frequenz};
+    \node at (-0.6,-19.55) {Wellenlänge\\in Luft};
+    \node at (-0.6,-20.5)  {Wellenlänge\\im Meerwasser};
+  \end{scope}
+  \node[anchor=north,align=center,font=\sffamily\footnotesize,text=schrift]
+    at (\B/2,-20.95)
+    {Wellenlänge = Schallgeschwindigkeit ÷ Frequenz\\
+     Schallgeschwindigkeit in Luft bei 20\,°C: 343\,m/s, im Meerwasser: etwa 1.500\,m/s};
+
+  % Fußnote und Quellen
+  \node[anchor=north east,align=right,font=\sffamily\scriptsize,text=schrift!80]
+    at (\B,\unten-0.1) {%
+    * Geschätzt aus Modellen (keine direkten Hörtests); verallgemeinerter Bereich
+      für Bartenwale, NOAA NMFS 2024.\\
+    ** Verallgemeinerter Bereich für Zahnwale (Gruppe der hochfrequenten Wale), NOAA NMFS 2024; kaum direkt gemessen.\\
+    Daten: Raincoast Conservation Foundation 2024; Univ.\ of Queensland/NMMF 2026
+      (Buckelwal), Higgs et al.\ 2002 (Alligator),\\
+    Hill et al.\ 2014 (Huhn), Fay 1988 via LSU (Ochsenfrosch), Moir et al.\ 2013
+      (Wachsmotte); Tierauswahl nach Pierre Mion.\\
+    Vorlage: https://www.raincoast.org/wp-content/uploads/2024/05/animal-frequency-hearing-v1.1-768x690.jpg};
+\end{tikzpicture}
+\end{document}

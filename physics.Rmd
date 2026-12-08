@@ -1,0 +1,17 @@
+---
+title: "Physics"
+output:
+  html_document:
+    toc: yes
+    toc_float: true
+---
+
+# Electromagnetic spectrum
+
+Poster of the electromagnetic spectrum, from radio waves to gamma rays, with everyday
+examples drawn as silhouettes. It is a vector redraw (TikZ) of the NASA My NASA Data
+[EMS diagram](https://mynasadata.larc.nasa.gov/sites/default/files/2025-09/EMS_Diagram2.jpg),
+without the background photo.
+
+- [Das elektromagnetische Spektrum (PDF, Deutsch)](learning/physics/spectrum/em_spektrum_de.pdf)
+- [The electromagnetic spectrum (PDF, English)](learning/physics/spectrum/em_spectrum_en.pdf)

@@ -1,0 +1,411 @@
+% Das elektromagnetische Spektrum -- TikZ-Version des Posters EMS_Diagramm_DE.png,
+% ohne Hintergrundbild, mit Schattenbildern statt Fotos.
+% Nicht direkt kompilieren, sondern eine der beiden Sprachversionen:
+%   lualatex em_spektrum_de.tex   (Deutsch)
+%   lualatex em_spectrum_en.tex   (Englisch)
+% Frequenzachse logarithmisch, 1,6 cm pro Zehnerpotenz, wie im Poster.
+% Das Schattenbild des Menschen kommt aus silhouetten.tex (Hörbereiche von Tieren).
+\documentclass[tikz,border=4mm]{standalone}
+\usepackage{fontspec}
+\usepackage{luacode}
+\usetikzlibrary{decorations.pathmorphing}
+\setmainfont{TeX Gyre Heros}
+\setsansfont{TeX Gyre Heros}
+
+% Sprache: \def\sprache{en} vor \input für Englisch, sonst Deutsch
+\ifdefined\sprache\else\def\sprache{de}\fi
+\newif\ifenglisch
+\def\tmpen{en}\ifx\sprache\tmpen\englischtrue\fi
+\newcommand\T[2]{\ifenglisch#2\else#1\fi}   % \T{Deutsch}{English}
+\newcommand\zehn[1]{10\textsuperscript{#1}}
+
+\definecolor{ink}{HTML}{1E1C18}        % Schrift und Schattenbilder
+\definecolor{atmo}{HTML}{D6E2EB}       % undurchlässige Atmosphäre
+\definecolor{atmotext}{HTML}{6F8CA3}
+\definecolor{fenster}{HTML}{2F6E95}
+\definecolor{welle}{HTML}{4A6479}
+\definecolor{uebergang}{HTML}{A9C2D1}  % Übergänge im Band der Strahlungsarten
+\definecolor{kreis}{HTML}{C9E2F5}
+\definecolor{ring}{HTML}{5FAFD3}
+\definecolor{punkte}{HTML}{6F9BB5}
+\definecolor{r1}{HTML}{E8473C}
+\definecolor{r2}{HTML}{F28E2B}
+\definecolor{r3}{HTML}{F2D63B}
+\definecolor{r4}{HTML}{5DB84A}
+\definecolor{r5}{HTML}{2F9BD6}
+\definecolor{r6}{HTML}{3E5FC4}
+\definecolor{r7}{HTML}{8256C9}
+
+\input{silhouetten}
+
+% Schattenbilder der Beispiele, jeweils etwa 1,2 cm groß, um (0,0) zentriert
+\tikzset{
+  ikon/radio/.pic={
+    \draw[ink,line width=1.4pt,line cap=round] (0.36,0.3) -- (0.6,0.6);
+    \fill[ink] (0.6,0.6) circle (0.04);
+    \draw[ink,line width=1.8pt,rounded corners=2pt]
+      (-0.42,0.3) -- (-0.42,0.42) -- (0.18,0.42) -- (0.18,0.3);
+    \fill[ink,even odd rule]
+      [rounded corners=2.5pt] (-0.62,-0.38) rectangle (0.62,0.3)
+      [sharp corners] (0.08,0.02) rectangle (0.5,0.2)
+      (0.19,-0.18) circle (0.08) (0.4,-0.18) circle (0.08)
+      \foreach \i in {0,...,4} {\foreach \j in {0,...,4} {
+        (-0.49+0.09*\i,-0.26+0.09*\j) circle (0.028)}};
+    \fill[ink] (0.19,-0.18) circle (0.05) (0.4,-0.18) circle (0.05)
+      (0.28,0.04) rectangle (0.3,0.18);
+    \draw[ink,line width=0.4pt] (0.12,0.11) -- (0.46,0.11);
+  },
+  ikon/turm/.pic={
+    \draw[ink,line width=1.3pt,line join=round]
+      (-0.36,-0.66) -- (-0.06,0.38) (0.36,-0.66) -- (0.06,0.38);
+    \draw[ink,line width=0.6pt]
+      (-0.36,-0.66) -- (0.285,-0.4) (0.36,-0.66) -- (-0.285,-0.4)
+      (-0.285,-0.4) -- (0.217,-0.16) (0.285,-0.4) -- (-0.217,-0.16)
+      (-0.217,-0.16) -- (0.152,0.06) (0.217,-0.16) -- (-0.152,0.06)
+      (-0.152,0.06) -- (0.1,0.24) (0.152,0.06) -- (-0.1,0.24)
+      (-0.285,-0.4) -- (0.285,-0.4) (-0.217,-0.16) -- (0.217,-0.16)
+      (-0.152,0.06) -- (0.152,0.06) (-0.1,0.24) -- (0.1,0.24);
+    \draw[ink,line width=1.3pt] (-0.1,0.38) -- (0.1,0.38) (0,0.38) -- (0,0.66);
+    \fill[ink] (-0.04,0.44) rectangle (0.04,0.58)
+      (0.2,0.14) ellipse (0.04 and 0.08) (-0.24,-0.02) ellipse (0.04 and 0.08);
+    \draw[ink,line width=0.9pt,line cap=round]
+      \foreach \r in {0.14,0.25} {
+        (0,0.6) ++(-35:\r) arc[start angle=-35,end angle=35,radius=\r]
+        (0,0.6) ++(145:\r) arc[start angle=145,end angle=215,radius=\r]};
+  },
+  ikon/handy/.pic={
+    \begin{scope}[shift={(-0.26,0.02)},rotate=10]
+      \fill[ink,even odd rule]
+        [rounded corners=3pt] (-0.22,-0.55) rectangle (0.22,0.52)
+        [rounded corners=1pt] (-0.16,0.04) rectangle (0.16,0.42)
+        \foreach \i in {0,1,2} {\foreach \j in {0,...,3} {
+          (-0.15+0.11*\i,-0.14-0.1*\j) rectangle ++(0.08,0.06)}};
+    \end{scope}
+    \fill[ink] (0.4,-0.22) circle (0.06);
+    \draw[ink,line width=2.2pt]
+      \foreach \r in {0.17,0.29,0.41} {
+        (0.4,-0.22) ++(48:\r) arc[start angle=48,end angle=132,radius=\r]};
+  },
+  ikon/mikrowelle/.pic={
+    \fill[ink,even odd rule]
+      [rounded corners=2.5pt] (-0.64,-0.36) rectangle (0.64,0.38)
+      [rounded corners=1.5pt] (-0.54,-0.26) rectangle (0.18,0.28)
+      [sharp corners] (0.23,-0.18) rectangle (0.26,0.2)
+      (0.3,-0.3) rectangle (0.315,0.32)
+      (0.47,0.12) circle (0.085) (0.47,0.12) circle (0.05)
+      (0.47,-0.14) circle (0.085) (0.47,-0.14) circle (0.05);
+    \fill[ink] (-0.54,-0.44) rectangle (-0.42,-0.36) (0.42,-0.44) rectangle (0.54,-0.36);
+  },
+  ikon/mensch/.pic={
+    \pic[ink,scale=1.8] at (-0.315,-0.56) {silh/mensch};
+    \draw[ink,line width=0.9pt,decorate,
+          decoration={snake,amplitude=0.7pt,segment length=5pt}]
+      (-0.42,-0.22) -- (-0.42,0.28) (0.42,-0.22) -- (0.42,0.28)
+      (-0.56,-0.12) -- (-0.56,0.18) (0.56,-0.12) -- (0.56,0.18);
+  },
+  ikon/auge/.pic={
+    \fill[ink,even odd rule]
+      (-0.64,0) .. controls (-0.26,0.44) and (0.26,0.44) .. (0.64,0)
+                .. controls (0.26,-0.44) and (-0.26,-0.44) .. (-0.64,0) -- cycle
+      (-0.52,0) .. controls (-0.2,0.34) and (0.2,0.34) .. (0.52,0)
+                .. controls (0.2,-0.34) and (-0.2,-0.34) .. (-0.52,0) -- cycle;
+    \begin{scope}
+      \clip (-0.52,0) .. controls (-0.2,0.34) and (0.2,0.34) .. (0.52,0)
+                      .. controls (0.2,-0.34) and (-0.2,-0.34) .. (-0.52,0) -- cycle;
+      \fill[ink,even odd rule] (0,0) circle (0.27) (0,0) circle (0.14)
+        (0,0) circle (0.11) (0.065,0.065) circle (0.04);
+    \end{scope}
+    \draw[ink,line width=1.1pt,line cap=round]
+      (0,0.33) -- (0,0.46) (-0.33,0.25) -- (-0.41,0.37) (0.33,0.25) -- (0.41,0.37)
+      (-0.52,0.12) -- (-0.62,0.21) (0.52,0.12) -- (0.62,0.21);
+  },
+  ikon/sonne/.pic={
+    \fill[ink] (-0.28,0.26) circle (0.17);
+    \draw[ink,line width=1.3pt,line cap=round]
+      \foreach \a in {0,45,...,315} {(-0.28,0.26) ++(\a:0.24) -- ++(\a:0.12)};
+    \fill[ink,rounded corners=1pt] (0.11,0.1) rectangle (0.37,0.24);
+    \fill[ink] (0.2,0.24) rectangle (0.28,0.33);
+    \fill[ink,even odd rule]
+      [rounded corners=3pt] (0.02,-0.62) rectangle (0.46,0.1)
+      [rounded corners=1pt] (0.08,-0.44) rectangle (0.4,-0.08);
+    \fill[ink] (0.24,-0.26) circle (0.055);
+    \draw[ink,line width=0.6pt,line cap=round]
+      \foreach \a in {0,45,...,315} {(0.24,-0.26) ++(\a:0.08) -- ++(\a:0.05)};
+  },
+  ikon/roentgen/.pic={
+    \begin{scope}[rotate=-8]
+      \fill[ink,rounded corners=2pt] (-0.44,-0.56) rectangle (0.44,0.56);
+      \draw[white,line width=2.4pt,dash pattern=on 2.2pt off 0.9pt] (0,0.46) -- (0,-0.46);
+      \draw[white,line width=0.9pt,line cap=round]
+        \foreach \y in {0.3,0.17,0.04,-0.09,-0.22} {
+          (-0.04,\y) .. controls (-0.3,\y+0.06) and (-0.37,\y-0.06) .. (-0.3,\y-0.15)
+          (0.04,\y) .. controls (0.3,\y+0.06) and (0.37,\y-0.06) .. (0.3,\y-0.15)};
+      \draw[white,line width=1.1pt,line cap=round]
+        (-0.04,0.42) -- (-0.32,0.46) (0.04,0.42) -- (0.32,0.46);
+    \end{scope}
+  },
+  ikon/kraftwerk/.pic={
+    \fill[ink!30] (-0.31,0.42) circle (0.12) (-0.19,0.5) circle (0.1)
+      (-0.41,0.52) circle (0.09) (0.25,0.54) circle (0.13) (0.38,0.6) circle (0.1)
+      (0.13,0.63) circle (0.09);
+    \fill[ink] (-0.56,-0.5) .. controls (-0.44,-0.12) and (-0.44,0.08) .. (-0.47,0.28)
+      -- (-0.15,0.28) .. controls (-0.18,0.08) and (-0.18,-0.12) .. (-0.06,-0.5) -- cycle;
+    \fill[ink] (-0.04,-0.5) .. controls (0.1,-0.06) and (0.1,0.16) .. (0.07,0.4)
+      -- (0.43,0.4) .. controls (0.4,0.16) and (0.4,-0.06) .. (0.54,-0.5) -- cycle;
+    \fill[ink] (-0.66,-0.57) rectangle (0.66,-0.5);
+  },
+}
+
+\begin{luacode*}
+  DEKADE = 1.6          -- cm pro Zehnerpotenz
+  U0 = 5.34             -- log10 der Frequenz (Hz) am linken Rand
+  UMAX = U0 + 16        -- am rechten Rand
+  C = 299792458         -- Lichtgeschwindigkeit in m/s
+  function xu(u) return (u - U0) * DEKADE end
+  function xf(f) return xu(math.log(f, 10)) end
+  function xl(l) return xf(C / l) end      -- x-Position einer Wellenlänge (m)
+  BREITE = xu(UMAX)
+
+  local function sig(z) return 1 / (1 + math.exp(-z)) end
+  -- Fenster der Durchlässigkeit t zwischen u = a und u = b, Kantenbreite s
+  local function fenster(u, a, b, t, s) return t * sig((u - a) / s) * sig((b - u) / s) end
+  -- Absorptionslinie bei u = m
+  local function linie(u, m, w, t) return t * math.exp(-((u - m) / w) ^ 2) end
+
+  -- Durchlässigkeit der Atmosphäre (schematisch) bei u = log10(f / Hz)
+  function durchlass(u)
+    local t = fenster(u, 7.25, 10.95, 1, 0.04)        -- Radiofenster, ab ca. 20 MHz (Ionosphäre)
+      - linie(u, 10.34, 0.025, 0.25)                  -- Wasserdampf 22 GHz
+      - linie(u, 10.78, 0.04, 0.95)                   -- Sauerstoff 60 GHz
+      + fenster(u, 11.10, 11.18, 0.6, 0.012)          -- Submillimeterfenster
+      + fenster(u, 11.30, 11.40, 0.4, 0.012)
+      + fenster(u, 11.52, 11.56, 0.2, 0.01)
+      + fenster(u, 13.33, 13.57, 0.8, 0.015)          -- Infrarot 8-14 µm
+      - linie(u, 13.495, 0.008, 0.45)                 -- Ozon 9,6 µm
+      + fenster(u, 13.78, 13.98, 0.65, 0.015)         -- 3-5 µm
+      + fenster(u, 14.13, 14.18, 0.45, 0.01)          -- 2,2 µm
+      + fenster(u, 14.24, 14.30, 0.6, 0.01)           -- 1,6 µm
+      + fenster(u, 14.36, 14.41, 0.6, 0.01)           -- 1,25 µm
+      + fenster(u, 14.44, 15.0, 1, 0.012)             -- optisches Fenster bis 300 nm
+      - linie(u, 14.5, 0.008, 0.35)                   -- Wasserdampf 0,94 µm
+    return math.max(0, math.min(1, t))
+  end
+
+  -- Fläche der undurchlässigen Atmosphäre: Höhe h über der Grundlinie yb
+  function atmosphaere(yb, h)
+    local zeilen = {string.format("\\fill[atmo] (0,%.3f)", yb)}
+    local function punkt(u, v)
+      table.insert(zeilen, string.format("-- (%.3f,%.3f)", xu(u), yb + h * (1 - v)))
+    end
+    local schritt, u = 0.004, U0
+    local letzter = durchlass(U0)
+    punkt(U0, letzter)
+    local vu, vv, vorher_gesetzt = U0, letzter, true
+    while u < UMAX do
+      u = math.min(u + schritt, UMAX)
+      local v = durchlass(u)
+      if math.abs(v - letzter) > 0.002 then
+        if not vorher_gesetzt then punkt(vu, vv) end
+        punkt(u, v)
+        letzter, vorher_gesetzt = v, true
+      else
+        vorher_gesetzt = false
+      end
+      vu, vv = u, v
+    end
+    punkt(UMAX, durchlass(UMAX))
+    table.insert(zeilen, string.format("-- (%.3f,%.3f) -- cycle;", BREITE, yb))
+    tex.print(zeilen)
+  end
+
+  -- Welle, deren Periode von p0 (links) bis p1 (rechts) exponentiell abnimmt
+  function welle(y0, amp, p0, p1)
+    local a = math.log(p0 / p1) / BREITE
+    local zeilen = {"\\draw[welle,line width=1.5pt,line join=round]"}
+    local x, erster = 0, true
+    while true do
+      local phase = 2 * math.pi / p0 * (math.exp(a * x) - 1) / a
+      table.insert(zeilen, string.format("%s(%.4f,%.4f)", erster and "" or "-- ",
+        x, y0 + amp * math.sin(phase + 0.7)))
+      erster = false
+      if x >= BREITE then break end
+      x = math.min(x + p0 * math.exp(-a * x) / 36, BREITE)
+    end
+    table.insert(zeilen, ";")
+    tex.print(zeilen)
+  end
+
+  -- Hochzahl mit echtem Minuszeichen
+  function hoch(k) return (tostring(k):gsub("-", "−")) end
+\end{luacode*}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+  \def\bandoben{-7.4}
+  \def\bandunten{-7.8}
+
+  % Titel
+  \node[anchor=north west,align=left,font=\sffamily\bfseries\huge,text=ink]
+    at (0.6,-0.5) {\addfontfeature{LetterSpace=8}%
+     \T{DAS ELEKTROMAGNETISCHE\\SPEKTRUM}{THE ELECTROMAGNETIC\\SPECTRUM}};
+
+  % Undurchlässige Atmosphäre und Welle
+  \directlua{atmosphaere(-7.25, 3.6)}
+  \directlua{welle(-5.55, 0.82, 5.0, 0.14)}
+
+  \begin{scope}[font=\sffamily\scriptsize\bfseries,text=atmotext,align=center]
+    \node at (\directlua{tex.print(xu(6.3))},-4.25)
+      {\T{Atmosphäre}{Atmosphere}\\\T{undurchlässig für}{opaque to}\\
+       \T{diese Wellenlängen}{these wavelengths}};
+    \node at (\directlua{tex.print(xu(12.4))},-4.25)
+      {\T{Atmosphäre}{Atmosphere}\\\T{undurchlässig für}{opaque to}\\
+       \T{diese Wellenlängen}{these wavelengths}};
+    \node at (\directlua{tex.print(xu(18.2))},-4.25)
+      {\T{Atmosphäre undurchlässig}{Atmosphere opaque}\\
+       \T{für diese Wellenlängen}{to these wavelengths}};
+  \end{scope}
+  \begin{scope}[font=\sffamily\bfseries,text=fenster,align=center]
+    \node at (\directlua{tex.print(xu(9.0))},-3.95) {\T{Radiofenster}{Radio window}};
+    \node[anchor=east] at (\directlua{tex.print(xu(14.58))},-3.95)
+      {\T{Optisches}{Optical}\\\T{Fenster}{window}};
+  \end{scope}
+
+  % Band der Strahlungsarten mit fließenden Übergängen
+  \fill[ink] (0,\bandoben) rectangle (\directlua{tex.print(BREITE)},\bandunten);
+  \begin{luacode*}
+    for _, g in ipairs({{8.45, 9.05}, {11.23, 11.73}, {16.25, 16.75}, {19.1, 19.6}}) do
+      local a, b = xu(g[1]), xu(g[2])
+      local m = (a + b) / 2
+      tex.print(string.format("\\shade[left color=ink,right color=uebergang] "
+        .. "(%.3f,-7.4) rectangle (%.3f,-7.8);", a, m))
+      tex.print(string.format("\\shade[left color=uebergang,right color=ink] "
+        .. "(%.3f,-7.4) rectangle (%.3f,-7.8);", m, b))
+    end
+    local arten = {
+      {6.9, "\\T{Radiowellen}{Radio waves}"},
+      {10.14, "\\T{Mikrowellen}{Microwaves}"},
+      {13.17, "\\T{Infrarot}{Infrared}"},
+      {15.6, "\\T{Ultraviolett}{Ultraviolet}"},
+      {17.92, "\\T{Röntgenstrahlen}{X-rays}"},
+      {20.47, "\\T{Gammastrahlen}{Gamma rays}"},
+    }
+    for _, a in ipairs(arten) do
+      tex.print(string.format("\\node[text=white,font=\\sffamily\\small\\bfseries] "
+        .. "at (%.3f,-7.6) {%s};", xu(a[1]), a[2]))
+    end
+  \end{luacode*}
+
+  % Sichtbares Licht: Regenbogensäule von 750 nm bis 380 nm
+  \begin{luacode*}
+    local u1, u2 = math.log(C / 750e-9, 10), math.log(C / 380e-9, 10)
+    local b = (xu(u2) - xu(u1)) / 7
+    for i = 1, 7 do
+      local x = xu(u1) + (i - 1) * b
+      tex.print(string.format("\\fill[r%d,opacity=0.75] (%.3f,-0.3) rectangle (%.3f,-7.4);",
+        i, x, x + b))
+      tex.print(string.format("\\fill[r%d] (%.3f,-7.4) rectangle (%.3f,-7.8);", i, x, x + b))
+    end
+    local m = (xu(u1) + xu(u2)) / 2
+    tex.print(string.format("\\shade[left color=r1,middle color=r4,right color=r7,opacity=0.8] "
+      .. "(%.3f,-7.8) -- (%.3f,-7.8) -- (%.3f,-8.4) -- (%.3f,-8.4) -- cycle;",
+      xu(u1), xu(u2), m + 0.035, m - 0.035))
+    tex.print(string.format("\\node[rotate=90,anchor=north east,text=ink,"
+      .. "font=\\sffamily\\large] at (%.3f,-0.3) {\\T{sichtbares Licht}{visible light}};",
+      xu(u2) + 0.05))
+    AUGE_X = m
+  \end{luacode*}
+
+  % Frequenzachse über dem Band
+  \begin{luacode*}
+    for e = 6, 21 do
+      local x = xu(e)
+      local gross = (e % 3 == 0)
+      tex.print(string.format("\\draw[ink%s] (%.3f,-7.4) -- ++(0,%.2f);",
+        gross and ",thick" or "", x, gross and 0.18 or 0.09))
+      if gross then
+        if e == 6 then
+          tex.print(string.format("\\node[anchor=south west,text=ink,font=\\sffamily\\bfseries] "
+            .. "at (%.3f,-7.2) {\\zehn{6} (Hertz)};", x - 0.3))
+        else
+          tex.print(string.format("\\node[anchor=south,text=ink,font=\\sffamily\\bfseries] "
+            .. "at (%.3f,-7.2) {\\zehn{%d}\\,Hz};", x, e))
+        end
+      end
+    end
+  \end{luacode*}
+
+  % Wellenlängenachse unter dem Band
+  \begin{luacode*}
+    local zusatz = {[2] = "\\T{Meter}{meters}", [0] = "1 m", [-2] = "1 cm", [-6] = "1 µm", [-9] = "1 nm"}
+    for k = 2, -12, -1 do
+      local x = xl(10 ^ k)
+      tex.print(string.format("\\draw[ink,thick] (%.3f,-7.8) -- ++(0,-0.15);", x))
+      local text = string.format("\\zehn{%s}\\,m", hoch(k))
+      -- 10^-6 m nach links gerückt, damit Platz für die Regenbogensäule bleibt
+      local anker, dx = "north", 0
+      if k == -6 then anker, dx = "north east", 0.2 end
+      tex.print(string.format("\\node[anchor=%s,fill=white,inner sep=1.5pt,text=ink,"
+        .. "font=\\sffamily\\bfseries] at (%.3f,-8.02) {%s};", anker, x + dx, text))
+      if zusatz[k] then
+        tex.print(string.format("\\node[anchor=%s,fill=white,inner sep=1pt,text=ink,"
+          .. "font=\\sffamily\\scriptsize] at (%.3f,-8.48) {(%s)};",
+          anker, x + dx - ((k == -6) and 0.12 or 0), zusatz[k]))
+      end
+    end
+  \end{luacode*}
+
+  % Klammer: Handy, WLAN und Mikrowellenherd (0,7 bis 6 GHz)
+  \draw[punkte,line width=1.1pt]
+    (\directlua{tex.print(xf(0.7e9))},-7.84) |- (\directlua{tex.print(xf(6e9))},-7.97)
+    -- ++(0,0.13);
+
+  % Beispiele: Schattenbild im Kreis, gepunktete Verbindung zur Achse
+  \begin{luacode*}
+    local verbinder = "\\draw[punkte,line width=1.3pt,line cap=round,"
+      .. "dash pattern=on 0pt off 3pt]"
+    local beispiele = {
+      -- x auf der Achse, Start y, Knick y, Kreis x, Bild, Beschriftung
+      {xf(1e6),     -7.8,  -9.3,  1.65,  "radio", "\\T{Mittelwellenradio}{AM radio}"},
+      {xf(1e8),     -7.8,  -9.3,  xf(1e8), "turm", "\\T{UKW-Radio}{FM radio}"},
+      {xf(0.9e9),   -7.97, -9.35, 6.05,  "handy",
+        "\\T{Handy\\\\und WLAN}{Cell phone\\\\and Wi-Fi}"},
+      {xf(2.45e9),  -7.97, -9.2,  8.45,  "mikrowelle", "\\T{Mikrowellenherd}{Microwave oven}"},
+      {xl(10e-6),   -7.8,  -9.3,  11.4,  "mensch",
+        "\\T{Menschliche Körper\\\\strahlen Wärme ab}{Human bodies\\\\radiate heat}"},
+      {AUGE_X,      -8.4,  -9.3,  AUGE_X, "auge", "\\T{Sichtbares Licht}{Visible light}"},
+      {xl(300e-9),  -7.8,  -9.15, 18.68, "sonne", "\\T{Sonnenbrand}{Sunburn}"},
+      {xl(0.05e-9), -7.8,  -9.3,  20.95, "roentgen",
+        "\\T{Medizinisches\\\\Röntgen}{Medical\\\\X-rays}"},
+      {xf(2.4e20),  -7.8,  -9.3,  23.72, "kraftwerk", "\\T{Kernkraft}{Nuclear power}"},
+    }
+    local yk, r = -10.95, 0.8
+    for _, b in ipairs(beispiele) do
+      local xa, ys, yh, xk = b[1], b[2], b[3], b[4]
+      if math.abs(xa - xk) < 0.05 then
+        tex.print(string.format("%s (%.3f,%.3f) -- (%.3f,%.3f);", verbinder,
+          xa, ys, xa, yk + r))
+      else
+        tex.print(string.format("%s (%.3f,%.3f) -- (%.3f,%.3f) -- (%.3f,%.3f) -- (%.3f,%.3f);",
+          verbinder, xa, ys, xa, yh, xk, yh, xk, yk + r))
+      end
+      tex.print(string.format("\\fill[kreis] (%.3f,%.3f) circle (%.2f);", xk, yk, r))
+      tex.print(string.format("\\draw[ring,line width=1.6pt] (%.3f,%.3f) circle (%.2f);",
+        xk, yk, r))
+      tex.print(string.format("\\pic at (%.3f,%.3f) {ikon/%s};", xk, yk, b[5]))
+      tex.print(string.format("\\node[anchor=north,align=center,text=ink,"
+        .. "font=\\sffamily\\small\\bfseries] at (%.3f,%.3f) {%s};", xk, yk - r - 0.15, b[6]))
+    end
+  \end{luacode*}
+
+  % Erläuterung und Quelle
+  \node[anchor=north west,align=left,font=\sffamily\scriptsize,text=ink!80] at (0,-12.95)
+    {\T{Wellenlänge = Lichtgeschwindigkeit ÷ Frequenz; Lichtgeschwindigkeit: etwa
+        300.000\,km/s.\\Durchlässigkeit der Atmosphäre schematisch.}
+       {Wavelength = speed of light ÷ frequency; speed of light: about 300,000\,km/s.\\
+        Atmospheric opacity is schematic.}};
+  \node[anchor=north east,align=right,font=\sffamily\scriptsize,text=ink!80]
+    at (\directlua{tex.print(BREITE)},-12.95)
+    {\T{Vorlage}{Based on}: NASA My NASA Data,
+     https://mynasadata.larc.nasa.gov/sites/default/files/2025-09/EMS\_Diagram2.jpg};
+\end{tikzpicture}
+\end{document}
