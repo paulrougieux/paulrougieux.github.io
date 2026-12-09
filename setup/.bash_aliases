@@ -207,6 +207,6 @@ psync() {
     if [ -d "$path" ]; then cd -- "$path"; fi
 }
 
-# Shortcuts: fsync <path> = psync flower:<path>, usync <path> = psync uhoh:<path>
+# Shortcuts: fsync <path> = psync flower:<path>, gsync <path> = psync gams1:<path>
 fsync() { psync "flower:$1" "${@:2}"; }
-usync() { psync "uhoh:$1" "${@:2}"; }
+gsync() { psync "gams1:$1" "${@:2}"; }
