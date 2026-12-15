@@ -131,6 +131,26 @@ if [[ ! -f "$LOG_FILE" ]]; then
     echo "timestamp,duration,description" > "$LOG_FILE"
 fi
 
+# Pomodori are logged when they end, so refuse an entry logged less than
+# DURATION (25 or 50) minutes after the previous one: it cannot be a full pomodoro
+LAST_LINE=$(tail -n 1 "$LOG_FILE")
+if [[ "$LAST_LINE" =~ ^([0-9-]+\ [0-9:]+), ]]; then
+    LAST_TIMESTAMP="${BASH_REMATCH[1]}"
+    ELAPSED=$(( ($(date -d "$TIMESTAMP" +%s) - $(date -d "$LAST_TIMESTAMP" +%s)) / 60 ))
+    if (( ELAPSED < DURATION )); then
+        {
+            printf '\a\e[1;41;97m%s\e[0m\n' \
+                "  REFUSED: the previous pomodoro was logged less than $DURATION minutes ago!  "
+            printf '\e[1;31m%s\e[0m\n' \
+                "Last entry: $LAST_LINE" \
+                "It was logged only $ELAPSED minutes ago." \
+                "Wait $((DURATION - ELAPSED)) more minutes. Nothing was logged." \
+                "Run pomc to show the chart and the log tail."
+        } >&2
+        exit 1
+    fi
+fi
+
 # Append to yearly CSV log file
 echo "$TIMESTAMP,$DURATION,\"$DESCRIPTION\"" >> "$LOG_FILE"
 
