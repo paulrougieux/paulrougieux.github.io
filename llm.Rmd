@@ -3082,7 +3082,19 @@ Installation:
     /plugin install claude-code-setup@claude-plugins-official
 
 
-### Vim key bindings in Claude CLI
+### Vim and Claude
+
+To edit a long prompt with vim keys you can:
+- either edit the prompt in your editor with CTRL G
+- or enable vim mode in your claude settings
+
+Add the following to ~/.claude/settings.json:
+
+  {
+    "editorMode": "vim"
+  }
+
+Here are some of the key bindings available within the Claude Code CLI:
 
   - `j` / `k` — line down / up
   - `Ctrl-d` / `Ctrl-u` — half-page down / up
