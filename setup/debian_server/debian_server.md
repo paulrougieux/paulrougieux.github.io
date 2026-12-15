@@ -45,7 +45,7 @@ git clone https://gitlab.com/paulrougieux/paulrougieux.git
 Alternatively, copy this directory from the laptop:
 
 ```bash
-rsync -av ~/rp/paulrougieux.github.io/setup/debian_server/ newserver:~/debian_server/
+rsync -av ~/rp/paulrougieux/setup/debian_server/ newserver:~/debian_server/
 ```
 
 
@@ -340,7 +340,7 @@ To run pi inside a Docker container per project, see
 ## Checklist
 
 ```bash
-su -c 'apt update && apt install sudo && usermod -aG sudo paul'  # then log in again
+su - -c 'apt update && apt install sudo && usermod -aG sudo paul'  # then log in again
 sudo apt install git curl rsync                              # if missing
 mkdir -p ~/repos ~/.local/bin && ln -s repos ~/rp
 git clone https://gitlab.com/paulrougieux/paulrougieux.git ~/rp/paulrougieux

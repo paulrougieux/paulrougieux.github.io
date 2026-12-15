@@ -9,7 +9,7 @@ folder), since paths are given relative to it.
 
 ```bash
 
-cd ~/rp/paulrougieux.github.io/setup
+cd ~/rp/paulrougieux/setup
 ssh paul@flower mkdir -p ~/.tmux ~/.config/nvim
 rsync -av server/work.tmux paul@flower:~/.tmux/work.tmux
 rsync -av .bash_aliases paul@flower:~/.bash_aliases

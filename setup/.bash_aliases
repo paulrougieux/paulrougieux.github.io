@@ -2,16 +2,16 @@ export EDITOR=nvim
 # Taking notes
 alias vi="nvim"
 alias viz='nvim "$(fzf)"' # Single quotes prevent the shell from expanding $(fzf) when the alias is defined.
-alias blogp="cd ~/rp/paulrougieux.github.io && nvim python.Rmd"
-alias blogr="cd ~/rp/paulrougieux.github.io && nvim R.Rmd"
+alias blogp="cd ~/rp/paulrougieux && nvim python.Rmd"
+alias blogr="cd ~/rp/paulrougieux && nvim R.Rmd"
 alias bookmark="vim -c 'syn off' ~/rp/bookmarkdown/bookmark.md"
 alias consulting="cd ~/rp/bookmarkdown/work/freelance && nvim consulting_company.md"
 alias matrix="cd ~/rp/bookmarkdown/work && nvim matrix.Rmd"
 alias overflow="nvim ~/rp/bookmarkdown/work/overflow.md"
 alias partners="cd ~/rp/bookmarkdown/work/freelance && nvim partners.md"
 alias readings="cd ~/rp/bioeconomy_papers/notes/ && nvim -c 'syn off' readings.md"
-alias pom="$HOME/rp/paulrougieux.github.io/setup/pomodoro.sh 25"
-alias pomc="$HOME/rp/paulrougieux.github.io/setup/pomodoro.sh -c"
+alias pom="$HOME/rp/paulrougieux/setup/pomodoro.sh 25"
+alias pomc="$HOME/rp/paulrougieux/setup/pomodoro.sh -c"
 
 # Opening files
 alias open="xdg-open"
@@ -47,7 +47,7 @@ alias poiu="pkill -f pomodoro_buzzer.py"
 # Tools
 alias ll='ls -lah'
 alias tree2='tree -L 2'
-# A symlink work -> /home/paul/repos/paulrougieux.github.io/setup/work.tmux
+# A symlink work -> /home/paul/repos/paulrougieux/setup/work.tmux
 # -A attaches to the "work" session if it exists, creates it from work.tmux otherwise
 alias tmuxw='tmux new-session -A -s work -c ~/rp "tmux source-file ~/.tmux/work.tmux"'
 # Copy pipe output to the standard clipboard
@@ -165,7 +165,7 @@ alias cds='cd ~/rp/uhoh/bioeconomy_courses/courses/ws26_27/' # Current semester
 # pandocpdf and pandochtml compile a markdown file to /tmp and open it. They
 # used to be a function plus two aliases here, but aliases do not exist in the
 # non-interactive shell that vim's :! uses, so they now live in
-# ~/rp/paulrougieux.github.io/scripts/pandoctmp with two symlinks from
+# ~/rp/paulrougieux/scripts/pandoctmp with two symlinks from
 # ~/.local/bin (already added to PATH above).
 #
 

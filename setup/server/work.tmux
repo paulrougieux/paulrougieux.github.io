@@ -1,10 +1,10 @@
 # Window layout for a remote server session, adapted from
-# ~/rp/paulrougieux.github.io/setup/work.tmux.
+# ~/rp/paulrougieux/setup/work.tmux.
 # "music" -> "silence" and "server" -> "here", since neither a music player
 # nor a window named "server" makes sense once you're already on the server.
 #
 # Deploy to the server (user paul) with rsync, so it lives at ~/work.tmux:
-#   rsync -av ~/rp/paulrougieux.github.io/setup/server/work.tmux paul@flower:~/work.tmux
+#   rsync -av ~/rp/paulrougieux/setup/server/work.tmux paul@flower:~/work.tmux
 # Run it inside a tmux session on the server with:
 #   tmux source-file ~/work.tmux
 
