@@ -9,9 +9,31 @@ protection.
 
 # Zero Earth data centre
 
-The Maximalist Degrowth movement is a movement that believes in space expansion 
-to protect the Earth. They are implementing a 'zero Earth' data center 
-certification powered solely by solar energy in space and built in space with 
+The Maximalist Degrowth movement is a movement that believes in space expansion
+to protect the Earth. They are implementing a 'zero Earth' data center
+certification powered solely by solar energy in space and built in space with
 materials extracted from asteroid mining.
 
-This approach aligns with principles of degrowth on Earth by minimizing terrestrial environmental impact through shifting energy and industrial activities off-planet, using renewable space-based solar power, and asteroidal material utilization. The intent is to protect Earth's environment by reducing resource pressures and pollution on Earth.
+This approach aligns with principles of degrowth on Earth by minimizing
+terrestrial environmental impact through shifting energy and industrial
+activities off-planet, using renewable space-based solar power, and asteroidal
+material utilization. The intent is to protect Earth's environment by reducing
+resource pressures and pollution on Earth.
+
+Prompt: 
+
+- prepare a data centre cost table, for the following scenarios by 2050
+
+| Case | Where it runs             | What is made in space                                 |
+|------|---------------------------|-------------------------------------------------------|
+| E1   | Earth, average grid       | nothing                                               |
+| E2   | Earth, solar plus storage | nothing                                               |
+| S1   | Orbit                     | nothing, all launched                                 |
+| S2   | Orbit                     | everything except chips                               |
+| S3   | Orbit                     | everything, chips included, fall back on earth        |
+| S4   | Orbit                     | everything, chips included, no fall back (zero Earth) |
+
+- Satellite burn in the atmosphere at the end of life. What are the simulated
+  climate impact of current and planned constellations. What are the toxicity
+  impacts on the biosphere?
+
