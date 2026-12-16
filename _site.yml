@@ -73,8 +73,8 @@ navbar:
           href: biography.html
         - text: "Communication"
           href: communication.html
-        - text: "Procrastination"
-          href: procrastination.html
+        - text: "Health"
+          href: health.html
         - text: "Maximalist Degrowth - Space Earth"
           href: space.html
 output:
