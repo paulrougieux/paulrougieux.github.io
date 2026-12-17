@@ -5,7 +5,7 @@ description: Base pattern for a single self-contained, offline HTML workbench th
 
 # HTML workbench
 
-A pattern for one-file interactive workbenches that compares two or more datasets. It
+A pattern for a one-file interactive workbench that compares two or more datasets. It
 lets the reader move through time, variables and units with on-page controls. No server,
 no CDN, no network: the self contained html file can be emailed or opened from disk.
 
