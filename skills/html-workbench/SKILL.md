@@ -5,145 +5,85 @@ description: Base pattern for a single self-contained, offline HTML workbench th
 
 # HTML workbench
 
-A pattern for a one-file interactive workbench that compares two or more datasets. It
-lets the reader move through time, variables and units with on-page controls. No server,
-no CDN, no network: the self contained html file can be emailed or opened from disk.
+A one-file interactive page that compares two or more datasets through time, variables
+and units. No server, no CDN, no network: the file can be emailed or opened from disk.
 
-This skill holds the parts every workbench shares. The specialised skills add what
-depends on the kind of sources:
+This skill holds what every workbench shares. Read the specialised skill as well when it
+applies:
 
 - `html-workbench-scenarios`: model scenario runs compared with a reference dataset.
 - `html-workbench-papers`: results transcribed from published papers.
 
 
-## Architecture
+## Components
 
-1. **Page shell**: one HTML template with a header, a numbered table of
-   contents, a theme toggle (system / light / dark) and an empty figures host.
-2. **Payload**: the data the charts need, as tidy tables plus a `meta` block
-   (years, labels, source names). It is inlined in the page (for example as
-   JSON, gzipped and base64-encoded, decoded in the browser).
-3. **Shared chart kit** (`kit.js`): payload loading, SVG drawing helpers,
-   axes, tooltip, legend, controls, figure mounting. Plain SVG keeps the page
-   small; a plotting library would be larger than the data.
-4. **One figure file per page**: registers
-   numbered sections with `figure({id, num, title, lede, caveat, state,
-   controls, render})`.
-5. **Generator** (optional, any language): exports the tables, builds the
-   payload and writes the template, kit and figure file into one file. Any tool
-   that can write the payload and concatenate the assets would do.
+Reuse the project's existing components before writing new ones. All pages of a project
+share them:
 
-Data sources are a project choice. The page only needs tables in long format
-with a `source` column (see below); where they come from (model output on
-disk, a database, CSV exports, values transcribed from papers) is outside the
-pattern.
+- **Page shell**: one HTML template with the top bar, the metadata block and an empty
+  host for the sections.
+- **Stylesheet**: the colour tokens for light and dark. Add page-specific rules, never a
+  new palette.
+- **Shared script**: payload loading, SVG drawing helpers, axes, tooltip, legend,
+  controls and section mounting. Any helper a second page needs goes here. Draw plain
+  SVG: a plotting library would be larger than the data.
+- **Section modules**: one file per standard section, registered with `figure({id, num,
+  nav, title, lede, caveat, state, controls, render})`. Each takes an adapter (`num`,
+  `sources()`, `rows()`), so pages with different data can register the same section.
+- **Page writer**, in any language: inlines the payload, styles and scripts into one
+  HTML file. The payload holds the tables and a `meta` block (years, labels, source
+  names), for example as JSON, gzipped and base64-encoded.
 
 
-## Principles every page follows
+## Page layout
 
-1. **Top floating header bar** with the page title, the numbered section links and the
-   theme button.
-2. **Metadata section** under the bar that describes the sources being compared. What
-   it holds depends on the kind of sources (see the specialised skills).
-3. **Fixed section order** shared by all pages of a project, then page-specific extras.
-   Skip a section a page has no data for.
-
-A shared page shell gives every page the bar and the metadata block; a page only fills
-its metadata.
-
-
-## Shared components: reuse before writing
-
-- **One stylesheet** with the colour tokens for light and dark. Add page-specific rules
-  to it or as extra CSS passed to the page writer, never a new palette.
-- **One page shell** (template) with the top bar and the metadata block, used by every
-  page.
-- **The kit** (`kit.js`): payload loading, colour roles, chart helpers, controls,
-  `figure`, `boot`, the source model (source colours, legend) and aggregation by
-  source. Put any helper a second page needs here, not in a page file.
-- **Section modules**: one file per standard section. Each section function takes an
-  adapter (`num`, `sources()`, `rows()` in long format), so several pages with
-  different data can register the same section.
-- **One page writer** on the generator side: takes the output path, payload, scripts,
-  title, subtitle and intro, and inlines everything into one file.
+1. **Top bar**, sticky, wrapping onto several lines on narrow screens:
+   - the page title on the left;
+   - one numbered link per section in the middle, built from the registered sections so
+     that adding a section adds its link;
+   - a theme button on the right that cycles system, light and dark. The choice is
+     kept in `localStorage` and every chart is redrawn in the theme's colours.
+2. **Metadata block** that describes the data sources. Its content depends on the kind
+   of sources (see the specialised skills).
+3. **Sections**, in a fixed order shared by all pages of a project, then page-specific
+   extras. Skip a section the page has no data for.
 
 
-## Top menu bar and sections
+## Sections
 
-A **section** is one numbered block of the page that answers one question,
-about one page in size: a single plot, or a collection of panels when the plot
-is faceted. Each section has the same parts, top to bottom:
+A section is one numbered block that answers one question, about one page in size: a
+single plot, or a collection of panels when the plot is faceted. From top to bottom:
 
-- a number and title
-- a lede: what is compared, and what each control does; optionally a caveat on known
-  differences in definitions; A lede is the short introductory paragraph under the title
-  (a newspaper term for the opening lines of a story).
-- a control row (sliders, button rows, dropdowns, checkboxes);
-- the legend and the chart, or a table when the content is tabular (e.g. indicators);
+- a number and title;
+- a lede: what is compared, and what each control does. A lede is the short introductory
+  paragraph under the title (a newspaper term for the opening lines of a story);
+- optionally a caveat on known differences in definitions between sources;
+- a control row: sliders, button rows for mutually exclusive choices, select lists,
+  checkboxes;
+- the legend and the chart with a hover tooltip and crosshair, or a table when the
+  content is tabular;
 - a footer with "Show table" (the data behind the chart) and "Download SVG".
 
-A section may hold more than one view of the same subject behind a "View"
-switch. A closely related follow-up can be a sub-section, numbered
-"3b", with no link of its own in the top bar.
+A section may hold several views of the same subject behind a "View" switch. A closely
+related follow-up can be a sub-section, numbered "3b", without a link in the top bar.
 
-Every page opens with the single top bar of the shared page shell, `<header
-class="top">`:
-
-- **Title** on the left: the page title, optionally preceded by a short tag (see the
-  specialised skills).
-- **Section links** in the middle: one numbered pill per section. The links are not
-  written in the template: `boot()` in `kit.js` builds them from the `nav` field of
-  each registered figure, so adding a figure adds its link.
-- **Theme button** on the right: cycles system, light and dark. The choice is
-  kept in `localStorage`, and every figure is redrawn so the chart colours
-  follow the theme.
-
-The bar stays at the top of the window while scrolling (`position: sticky`)
-and wraps onto several lines on narrow screens. Every page uses the same shell, so
-every page has the same bar.
+Each section keeps its own `state`. Controls change it, then call `redraw` (chart only)
+or `rerender` (controls and chart). Sliders call `redraw`, so that the slider is not
+rebuilt under the pointer while dragging.
 
 
-## Data comparison
+## Data
 
-The core idea: **every table is long format with a `source` column**, so the
-page loops over sources instead of hard-coding one column per source. Adding a
-source is adding rows, not code.
-
-- **Colours.** Sources get the colours of a bounded categorical palette, in a stable
-  order (hence a maximum number of sources).
-- **Align before comparing.** Years, periods and units must be matched so the page plots
-  like with like.
-- **Common keys.** Restrict to the intersection of years or strata present in
-  every source; show "No data for this selection" rather than a misleading
-  zero.
-- **Caveats in the page.** Each section has an optional caveat for known differences in
-  definitions.
+- **Long format with a `source` column** in every table. The page loops over sources, so
+  adding a source is adding rows, not code.
+- **Colours** come from a bounded categorical palette, in a stable order. This sets the
+  maximum number of sources.
+- **Align before comparing**: match units and period definitions between sources.
+- **Missing data**: show "No data for this selection", never a misleading zero.
 
 
-## Plot options and controls
+## Final checks
 
-Each figure keeps its own `state` object. Controls change the state, then call
-either `redraw` (chart only) or `rerender` (controls and chart). Sliders call
-`redraw` so the slider is not rebuilt under the pointer while dragging.
-
-Control types
-- slider
-- Mutually exclusive choices
-- select list
-- Checkbox
-
-Every figure also gets, from the kit: hover tooltip and crosshair, a legend,
-a "Download SVG" button and a toggle to show the underlying data table.
-
-
-## Checklist for a new workbench
-
-1. Decide the sources to compare (see the specialised skill for the kind of sources).
-2. Export each as a long table with a `source` column; align years and units.
-3. Write one figure file that registers numbered sections, reusing the section modules
-   where the tables fit and the kit's controls otherwise; add a lede (and caveat) per
-   section. Register the sections in the fixed order, then the extras.
-4. Fill the metadata so the header and the metadata block are filled.
-5. Write the page with the shared page writer, which inlines the payload and assets
-   into one HTML file; check the size.
-6. Open the file from disk in both themes and drag each slider end to end.
+1. Check the size of the HTML file.
+2. Open it from disk in both themes and drag each slider end to end.
+3. Check that every source appears in the legend and in the table view.

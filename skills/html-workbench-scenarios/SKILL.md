@@ -5,53 +5,36 @@ description: Build a single self-contained, offline HTML workbench that compares
 
 # HTML workbench for scenarios
 
-Model scenario runs compared with a reference dataset, in a one-file interactive page.
-
-Read the `html-workbench` skill first: it holds the shared pattern (architecture,
-principles, shared components, top bar and sections, data comparison, controls and the
-base checklist). This skill only lists what is specific to scenarios.
+Model scenario runs compared with a reference dataset. Read the `html-workbench` skill
+first: it holds the shared pattern. This skill only lists what is specific to scenarios.
 
 
-## Generator
+## Data
 
-The generator is typically called from the code that runs the model, so a page can be
-rebuilt after each run.
-
-
-## Principles, scenario specifics
-
-1. **Reference tag** at the start of the top bar: a short tag that names the reference
-   dataset, before the page title.
-2. **Metadata section** under the bar: the names of the input configuration files, the
-   configuration as a table hidden by default (one column per run, differing values in
-   bold), and a short explanation of the reference data.
-3. **Page-specific extras** after the fixed sections, e.g. a ratio scatter or an
-   indicator table.
-
-A page only sets the reference label, the reference text and the configuration tables
-in its metadata.
-
-
-## Data comparison, scenario specifics
-
-- **Reference vs runs.** One source is the reference, drawn first with a fixed colour;
-  the runs get the next colours of the categorical palette (hence a maximum number of
-  runs). Adding a run is adding rows, not code.
+- **Reference and runs**: one source is the reference, drawn first with a fixed colour.
+  The runs take the next colours of the palette.
+- **Common keys**: restrict to the years and strata present in every source.
 - **External sources** are separate small tables drawn as extra lines, each behind its
   own checkbox.
 - **Section adapters** may expose `runs()` instead of `sources()` when the reference is
   handled apart.
-- **Comparison forms used:**
-  - side-by-side bars per category (one bar per source in each category);
-  - lines through time, one per source, with the gap to the reference shaded;
-  - ratio scatter (run / reference for one variable on x, another on y);
-  - summary tables (totals per source, indicator tables).
 
 
-## Checklist additions
+## Page
 
-On top of the base checklist in `html-workbench`:
+- **Top bar**: a short tag that names the reference dataset, before the page title.
+- **Metadata block**:
+  - the names of the input configuration files;
+  - the configuration as a table hidden by default, with one column per run and
+    differing values in bold;
+  - a short explanation of the reference data.
+- **Page writer**: typically called from the code that runs the model, so that the page
+  can be rebuilt after each run.
 
-1. Decide the reference, the runs and any external sources.
-2. Fill the metadata with the reference label, the reference text, and the
-   configuration file names and tables.
+
+## Comparison forms
+
+- Side-by-side bars, one bar per source in each category.
+- Lines through time, one per source, with the gap to the reference shaded.
+- Ratio scatter: run / reference for one variable on x, another on y.
+- Summary tables: totals per source, indicators.
